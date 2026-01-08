@@ -209,6 +209,25 @@
             font-weight: bold;
             margin-left: 0.5rem;
         }
+        
+        .ticket-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .ticket-link:hover {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+        
+        .status-badge a {
+            color: inherit !important;
+        }
+        
+        .status-badge a:hover {
+            opacity: 0.8;
+        }
     </style>
 </head>
 <body>
@@ -667,7 +686,12 @@
                         <span class="status-badge ms-2">${ticket.status}</span>
                         ${data.auth_method === 'playwright_midway' ? '<span class="playwright-badge-small">PLAYWRIGHT</span>' : ''}
                     </div>
-                    <h6 class="mb-2">${ticket.title}</h6>
+                    <h6 class="mb-2">
+                        <a href="https://t.corp.amazon.com/issues/${ticket.id}" target="_blank" class="ticket-link">
+                            ${ticket.title}
+                            <i class="fas fa-external-link-alt ms-1"></i>
+                        </a>
+                    </h6>
                     <small class="text-muted">
                         ${ticket.extensions.tt.assignedGroup} • 
                         ${formatDate(ticket.createDate)}
@@ -728,11 +752,21 @@
             const changesHtml = data.changes.map(change => `
                 <div class="code-item">
                     <div class="d-flex align-items-center mb-2">
-                        <span class="status-badge">${change.repository}</span>
+                        <span class="status-badge">
+                            <a href="https://code.amazon.com/packages/${change.repository}" target="_blank" class="text-white text-decoration-none">
+                                ${change.repository}
+                                <i class="fas fa-external-link-alt ms-1"></i>
+                            </a>
+                        </span>
                         <small class="text-muted ms-2">Line ${change.lineNumber}</small>
                         ${data.auth_method === 'playwright_midway' ? '<span class="playwright-badge-small">PLAYWRIGHT</span>' : ''}
                     </div>
-                    <h6 class="mb-2">${change.title}</h6>
+                    <h6 class="mb-2">
+                        <a href="https://code.amazon.com/packages/${change.repository}/blobs/mainline/--/${change.file}" target="_blank" class="text-decoration-none">
+                            ${change.title}
+                            <i class="fas fa-external-link-alt ms-1"></i>
+                        </a>
+                    </h6>
                     <div class="bg-light p-2 rounded">
                         <code class="small">${change.snippet}</code>
                     </div>
