@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Launch Dashboard - Midway Authentication</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .status-bar {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            height: 500px;
+            overflow-y: auto;
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f8f9fa;
+        }
+        
+        .panel-icon {
+            font-size: 1.5rem;
+            margin-right: 0.75rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+        
+        .tickets-icon { background: #fee2e2; color: #dc2626; }
+        .announcements-icon { background: #dbeafe; color: #2563eb; }
+        .email-icon { background: #fef3c7; color: #d97706; }
+        .code-icon { background: #d1fae5; color: #059669; }
+        .system-icon { background: #e0e7ff; color: #6366f1; }
+        .slack-icon { background: #f3e8ff; color: #7c3aed; }
+        .pinboard-icon { background: #fef3c7; color: #f59e0b; }
+        .metrics-icon { background: #ecfdf5; color: #10b981; }
+        .alarms-icon { background: #fef2f2; color: #ef4444; }
+        
+        .auth-required-panel {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #6b7280;
+        }
+        
+        .auth-required-panel i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .auth-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .auth-authenticated {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .auth-disconnected {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .ticket-item, .announcement-item, .code-item, .system-item, .slack-item, .pinboard-item, .metric-item, .alarm-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .ticket-item:hover, .announcement-item:hover, .code-item:hover, .system-item:hover, .slack-item:hover, .pinboard-item:hover, .metric-item:hover, .alarm-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .severity-badge {
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+        }
+        
+        .sev-1 { background: #fee2e2; color: #dc2626; }
+        .sev-2 { background: #fef3c7; color: #d97706; }
+        
+        .urgency-badge {
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+        }
+        
+        .urgency-high { background: #fee2e2; color: #dc2626; }
+        .urgency-medium { background: #fef3c7; color: #d97706; }
+        .urgency-low { background: #f3f4f6; color: #374151; }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .metric-status-healthy { background: #d1fae5; color: #059669; }
+        .metric-status-warning { background: #fef3c7; color: #d97706; }
+        .metric-status-critical { background: #fee2e2; color: #dc2626; }
+        
+        .alarm-severity-info { background: #dbeafe; color: #2563eb; }
+        .alarm-severity-warning { background: #fef3c7; color: #d97706; }
+        .alarm-severity-critical { background: #fee2e2; color: #dc2626; }
+        
+        .midway-auth-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .midway-auth-card .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .midway-auth-card .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .auth-success-alert {
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: none;
+        }
+        
+        .auth-success-alert.show {
+            display: block;
+            animation: slideDown 0.5s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-0"><i class="fas fa-rocket me-3"></i>Launch Dashboard</h1>
+                    <p class="mb-0 mt-2">Operational monitoring with Midway authentication</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button id="authButton" class="btn btn-light btn-lg" onclick="authenticateWithMidway()">
+                        <i class="fas fa-key me-2"></i>Sign in with Midway
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Authentication Success Alert -->
+        <div id="authSuccessAlert" class="auth-success-alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-check-circle fa-2x me-3"></i>
+                <div>
+                    <h6 class="mb-1">Authentication Successful!</h6>
+                    <p class="mb-0">You now have access to real operational data from Amazon's internal systems.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <span class="auth-status auth-disconnected" id="authStatus">
+                        <i class="fas fa-circle me-2"></i>Not Authenticated
+                    </span>
+                    <span class="ms-3 text-muted">Last updated: <span id="lastUpdate">Loading...</span></span>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-primary btn-sm" onclick="refreshData()">
+                        <i class="fas fa-sync-alt me-2"></i>Refresh Data
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Midway Authentication Card (shown when not authenticated) -->
+        <div id="midwayAuthCard" class="midway-auth-card" style="display: none;">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h4 class="mb-2"><i class="fas fa-shield-alt me-2"></i>Secure Authentication Required</h4>
+                    <p class="mb-0">Sign in with your Amazon credentials to access real operational data including SIM-T tickets, launch announcements, and code changes.</p>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-lg" onclick="authenticateWithMidway()">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign in with Midway
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- High Priority Tickets Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon tickets-icon">
+                            <i class="fas fa-bug"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">High Priority Tickets</h5>
+                            <small class="text-muted"><span id="ticketCount">0</span> active tickets</small>
+                        </div>
+                    </div>
+                    <div id="ticketsContent">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Launch Announcements Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon announcements-icon">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Launch Announcements</h5>
+                            <small class="text-muted"><span id="announcementCount">0</span> recent</small>
+                        </div>
+                    </div>
+                    <div id="announcementsContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Code Changes Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon code-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Recent Code Changes</h5>
+                            <small class="text-muted"><span id="codeCount">0</span> recent changes</small>
+                        </div>
+                    </div>
+                    <div id="codeContent">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Slack Updates Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon slack-icon">
+                            <i class="fab fa-slack"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Slack Updates</h5>
+                            <small class="text-muted"><span id="slackCount">0</span> operational updates</small>
+                        </div>
+                    </div>
+                    <div id="slackContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- System Status Panel -->
+            <div class="col-lg-12">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon system-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">System Status</h5>
+                            <small class="text-muted">Dashboard health</small>
+                        </div>
+                    </div>
+                    <div id="systemContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Pinboard Metrics Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon metrics-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Operational Metrics</h5>
+                            <small class="text-muted"><span id="metricsCount">0</span> metrics from Pinboard</small>
+                        </div>
+                    </div>
+                    <div id="metricsContent">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Pinboard Alarms Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon alarms-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Active Alarms</h5>
+                            <small class="text-muted"><span id="alarmsCount">0</span> active alarms</small>
+                        </div>
+                    </div>
+                    <div id="alarmsContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString() + ' ' + 
+                   new Date(dateString).toLocaleTimeString();
+        }
+
+        function formatTime(dateString) {
+            return new Date(dateString).toLocaleTimeString();
+        }
+
+        function authenticateWithMidway() {
+            // Open Midway authentication in a popup window
+            const popup = window.open(
+                '/auth/midway',
+                'midway_auth',
+                'width=600,height=700,scrollbars=yes,resizable=yes'
+            );
+            
+            // Check if popup was blocked
+            if (!popup) {
+                alert('Popup blocked! Please allow popups for this site and try again.');
+                return;
+            }
+            
+            // Monitor the popup for completion
+            const checkClosed = setInterval(() => {
+                if (popup.closed) {
+                    clearInterval(checkClosed);
+                    // Check if authentication was successful
+                    setTimeout(checkAuthStatus, 1000);
+                }
+            }, 1000);
+            
+            // Also listen for messages from the popup
+            window.addEventListener('message', function(event) {
+                if (event.data.type === 'auth_complete') {
+                    popup.close();
+                    clearInterval(checkClosed);
+                    
+                    if (event.data.success) {
+                        showAuthSuccess();
+                        loadDashboardData();
+                    } else {
+                        alert('Authentication failed. Please try again.');
+                    }
+                }
+            });
+        }
+
+        function showAuthSuccess() {
+            const alert = document.getElementById('authSuccessAlert');
+            alert.classList.add('show');
+            
+            // Hide after 5 seconds
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch('/api/auth/status');
+                const authStatus = await response.json();
+                updateAuthStatus(authStatus);
+                
+                if (authStatus.authenticated) {
+                    showAuthSuccess();
+                    loadDashboardData();
+                }
+            } catch (error) {
+                console.error('Error checking auth status:', error);
+            }
+        }
+
+        function updateAuthStatus(authStatus) {
+            const statusElement = document.getElementById('authStatus');
+            const authButton = document.getElementById('authButton');
+            const authCard = document.getElementById('midwayAuthCard');
+            
+            if (authStatus.authenticated) {
+                statusElement.className = 'auth-status auth-authenticated';
+                statusElement.innerHTML = `<i class="fas fa-check-circle me-2"></i>Authenticated as ${authStatus.username}`;
+                authButton.innerHTML = '<i class="fas fa-user me-2"></i>Signed In';
+                authButton.onclick = () => window.location.href = '/auth/logout';
+                authCard.style.display = 'none';
+            } else {
+                statusElement.className = 'auth-status auth-disconnected';
+                statusElement.innerHTML = '<i class="fas fa-circle me-2"></i>Not Authenticated';
+                authButton.innerHTML = '<i class="fas fa-key me-2"></i>Sign in with Midway';
+                authButton.onclick = authenticateWithMidway;
+                authCard.style.display = 'block';
+            }
+        }
+
+        function renderAuthRequiredPanel(containerId, iconClass, message) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="auth-required-panel">
+                    <i class="${iconClass}"></i>
+                    <h6 class="mb-3">${message}</h6>
+                    <button class="btn btn-primary btn-sm" onclick="authenticateWithMidway()">
+                        <i class="fas fa-key me-2"></i>Sign in with Midway
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderTickets(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('ticketsContent', 'fas fa-bug', 'Sign in to see real SIM-T tickets');
+                return;
+            }
+
+            const content = document.getElementById('ticketsContent');
+            
+            if (data.tickets.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No high priority tickets</div>';
+                return;
+            }
+
+            const ticketsHtml = data.tickets.map(ticket => `
+                <div class="ticket-item">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="severity-badge sev-${ticket.extensions.tt.impact}">
+                            SEV-${ticket.extensions.tt.impact}
+                        </span>
+                        <span class="status-badge ms-2">${ticket.status}</span>
+                    </div>
+                    <h6 class="mb-2">${ticket.title}</h6>
+                    <small class="text-muted">
+                        ${ticket.extensions.tt.assignedGroup} • 
+                        ${formatDate(ticket.createDate)}
+                    </small>
+                </div>
+            `).join('');
+
+            content.innerHTML = ticketsHtml;
+        }
+
+        function renderAnnouncements(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('announcementsContent', 'fas fa-bullhorn', 'Sign in to see real announcements');
+                return;
+            }
+
+            const content = document.getElementById('announcementsContent');
+            
+            if (data.announcements.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No recent announcements</div>';
+                return;
+            }
+
+            const announcementsHtml = data.announcements.map(announcement => `
+                <div class="announcement-item">
+                    <h6 class="mb-2">
+                        <a href="${announcement.url}" target="_blank" class="text-decoration-none">
+                            ${announcement.displayTitle}
+                        </a>
+                    </h6>
+                    <p class="small text-muted mb-2">
+                        ${announcement.body.substring(0, 120)}...
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">${formatDate(announcement.modificationDate)}</small>
+                        <small class="text-primary">${announcement.categoryList[0]}</small>
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = announcementsHtml;
+        }
+
+        function renderCodeChanges(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('codeContent', 'fas fa-code', 'Sign in to see real code changes');
+                return;
+            }
+
+            const content = document.getElementById('codeContent');
+            
+            if (data.changes.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No recent changes</div>';
+                return;
+            }
+
+            const changesHtml = data.changes.map(change => `
+                <div class="code-item">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-badge">${change.repository}</span>
+                        <small class="text-muted ms-2">Line ${change.lineNumber}</small>
+                    </div>
+                    <h6 class="mb-2">${change.title}</h6>
+                    <div class="bg-light p-2 rounded">
+                        <code class="small">${change.snippet}</code>
+                    </div>
+                    <small class="text-muted mt-2 d-block">
+                        by ${change.author} • ${formatDate(change.timestamp)}
+                    </small>
+                </div>
+            `).join('');
+
+            content.innerHTML = changesHtml;
+        }
+
+        function renderSlackUpdates(data) {
+            const content = document.getElementById('slackContent');
+            
+            if (data.error) {
+                content.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fab fa-slack fa-2x mb-3 opacity-50"></i>
+                        <h6 class="mb-2">Slack Integration</h6>
+                        <p class="small mb-3">${data.error}</p>
+                        ${data.note ? `<p class="small text-info">${data.note}</p>` : ''}
+                    </div>
+                `;
+                return;
+            }
+            
+            if (data.updates.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No recent operational updates</div>';
+                return;
+            }
+
+            const updatesHtml = data.updates.map(update => `
+                <div class="slack-item">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-badge">#${update.channel_name}</span>
+                        <span class="urgency-badge urgency-${update.urgency} ms-2">${update.urgency.toUpperCase()}</span>
+                        ${update.reactions > 0 ? `<small class="text-muted ms-2">${update.reactions} reactions</small>` : ''}
+                    </div>
+                    <p class="mb-2">${update.text}</p>
+                    <small class="text-muted">
+                        ${formatDate(update.timestamp)}
+                        ${update.is_thread ? ' • Thread' : ''}
+                    </small>
+                </div>
+            `).join('');
+
+            content.innerHTML = updatesHtml;
+        }
+
+        function renderSystemStatus(data) {
+            const content = document.getElementById('systemContent');
+            
+            const servicesHtml = data.services.map(service => `
+                <div class="system-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">${service.name}</h6>
+                            <small class="text-muted">Uptime: ${service.uptime}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge ${service.status === 'healthy' ? 'bg-success' : 'bg-danger'}">${service.status}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = servicesHtml;
+        }
+
+        function renderPinboardMetrics(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('metricsContent', 'fas fa-chart-line', 'Sign in to see Pinboard metrics');
+                return;
+            }
+
+            const content = document.getElementById('metricsContent');
+            
+            if (data.error) {
+                content.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-chart-line fa-2x mb-3 opacity-50"></i>
+                        <h6 class="mb-2">Pinboard Metrics</h6>
+                        <p class="small mb-3">${data.error}</p>
+                        <a href="https://prod.pinboard.amazonavoc.com/" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-external-link-alt me-2"></i>Visit Pinboard
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (data.metrics.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No metrics available</div>';
+                return;
+            }
+
+            const metricsHtml = data.metrics.map(metric => `
+                <div class="metric-item">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <h6 class="mb-1">${metric.service}</h6>
+                            <small class="text-muted">${metric.metric}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge metric-status-${metric.status}">${metric.status.toUpperCase()}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="h5 mb-0">${metric.value} ${metric.unit}</span>
+                            <small class="text-muted ms-2">
+                                <i class="fas fa-${metric.trend === 'increasing' ? 'arrow-up text-danger' : 
+                                                   metric.trend === 'decreasing' ? 'arrow-down text-success' : 
+                                                   'minus text-muted'}"></i>
+                                ${metric.trend}
+                            </small>
+                        </div>
+                        <small class="text-muted">${formatTime(metric.timestamp)}</small>
+                    </div>
+                    ${metric.url ? `
+                        <div class="mt-2">
+                            <a href="${metric.url}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-external-link-alt me-1"></i>View Details
+                            </a>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            content.innerHTML = metricsHtml;
+        }
+
+        function renderPinboardAlarms(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('alarmsContent', 'fas fa-exclamation-triangle', 'Sign in to see Pinboard alarms');
+                return;
+            }
+
+            const content = document.getElementById('alarmsContent');
+            
+            if (data.error) {
+                content.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-exclamation-triangle fa-2x mb-3 opacity-50"></i>
+                        <h6 class="mb-2">Pinboard Alarms</h6>
+                        <p class="small mb-3">${data.error}</p>
+                        <a href="https://prod.pinboard.amazonavoc.com/" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-external-link-alt me-2"></i>Visit Pinboard
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (data.alarms.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No active alarms</div>';
+                return;
+            }
+
+            const alarmsHtml = data.alarms.map(alarm => `
+                <div class="alarm-item">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <span class="badge alarm-severity-${alarm.severity}">${alarm.severity.toUpperCase()}</span>
+                            <span class="status-badge ms-2">${alarm.status}</span>
+                        </div>
+                        <small class="text-muted">${alarm.duration}</small>
+                    </div>
+                    <h6 class="mb-2">${alarm.name}</h6>
+                    <p class="small text-muted mb-2">${alarm.description}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            ${alarm.service} • ${formatDate(alarm.triggered_at)}
+                        </small>
+                        ${alarm.url ? `
+                            <a href="${alarm.url}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-external-link-alt me-1"></i>View
+                            </a>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = alarmsHtml;
+        }
+
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/dashboard');
+                const data = await response.json();
+                
+                // Update counts
+                document.getElementById('ticketCount').textContent = data.tickets.totalResults || 0;
+                document.getElementById('announcementCount').textContent = data.announcements.totalResults || 0;
+                document.getElementById('codeCount').textContent = data.codeChanges.changes.length || 0;
+                document.getElementById('slackCount').textContent = data.slackUpdates.total || 0;
+                document.getElementById('metricsCount').textContent = data.pinboardMetrics.total || 0;
+                document.getElementById('alarmsCount').textContent = data.pinboardAlarms.total || 0;
+                
+                // Update last refresh time
+                if (data.lastRefresh) {
+                    document.getElementById('lastUpdate').textContent = formatTime(data.lastRefresh);
+                }
+                
+                // Update auth status
+                updateAuthStatus(data.authStatus);
+                
+                // Render panels
+                renderTickets(data.tickets);
+                renderAnnouncements(data.announcements);
+                renderCodeChanges(data.codeChanges);
+                renderSlackUpdates(data.slackUpdates);
+                renderSystemStatus(data.systemStatus);
+                renderPinboardMetrics(data.pinboardMetrics);
+                renderPinboardAlarms(data.pinboardAlarms);
+                
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        async function refreshData() {
+            try {
+                await fetch('/api/refresh');
+                await loadDashboardData();
+            } catch (error) {
+                console.error('Error refreshing data:', error);
+            }
+        }
+
+        // Check for authentication success on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('authenticated') === 'true') {
+                showAuthSuccess();
+                // Clean up URL
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            
+            // Initial load
+            loadDashboardData();
+            
+            // Auto-refresh every 2 minutes
+            setInterval(loadDashboardData, 2 * 60 * 1000);
+        });
+    </script>
+</body>
+</html>

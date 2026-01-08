@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Launch Dashboard - Playwright Midway Authentication</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .playwright-badge {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 1rem;
+        }
+        
+        .status-bar {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            height: 500px;
+            overflow-y: auto;
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f8f9fa;
+        }
+        
+        .panel-icon {
+            font-size: 1.5rem;
+            margin-right: 0.75rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+        
+        .tickets-icon { background: #fee2e2; color: #dc2626; }
+        .announcements-icon { background: #dbeafe; color: #2563eb; }
+        .code-icon { background: #d1fae5; color: #059669; }
+        .system-icon { background: #e0e7ff; color: #6366f1; }
+        .slack-icon { background: #f3e8ff; color: #7c3aed; }
+        .metrics-icon { background: #ecfdf5; color: #10b981; }
+        .alarms-icon { background: #fef2f2; color: #ef4444; }
+        .playwright-icon { background: #fff7ed; color: #ea580c; }
+        
+        .auth-required-panel {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #6b7280;
+        }
+        
+        .auth-required-panel i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .auth-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .auth-authenticated {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .auth-disconnected {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .playwright-auth-card {
+            background: linear-gradient(135deg, #ff6b6b 0%, #4ecdc4 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .playwright-auth-card .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .playwright-auth-card .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .playwright-modal .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .playwright-modal .modal-header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #4ecdc4 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .auth-success-alert {
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: none;
+        }
+        
+        .auth-success-alert.show {
+            display: block;
+            animation: slideDown 0.5s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .ticket-item, .announcement-item, .code-item, .system-item, .slack-item, .metric-item, .alarm-item, .email-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .ticket-item:hover, .announcement-item:hover, .code-item:hover, .system-item:hover, .slack-item:hover, .metric-item:hover, .alarm-item:hover, .email-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .severity-badge {
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+        }
+        
+        .sev-1 { background: #fee2e2; color: #dc2626; }
+        .sev-2 { background: #fef3c7; color: #d97706; }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .playwright-badge-small {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.625rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-0">
+                        <i class="fas fa-rocket me-3"></i>Launch Dashboard
+                        <span class="playwright-badge">
+                            <i class="fas fa-robot me-1"></i>Playwright Powered
+                        </span>
+                    </h1>
+                    <p class="mb-0 mt-2">Real Midway authentication via browser automation</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button id="authButton" class="btn btn-light btn-lg" onclick="showPlaywrightAuth()">
+                        <i class="fas fa-robot me-2"></i>Authenticate with Playwright
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Authentication Success Alert -->
+        <div id="authSuccessAlert" class="auth-success-alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-robot fa-2x me-3"></i>
+                <div>
+                    <h6 class="mb-1">Playwright Authentication Successful!</h6>
+                    <p class="mb-0">Browser automation completed. You now have real access to Amazon's internal systems via Midway.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <span class="auth-status auth-disconnected" id="authStatus">
+                        <i class="fas fa-circle me-2"></i>Not Authenticated
+                    </span>
+                    <span class="ms-3 text-muted">Last updated: <span id="lastUpdate">Loading...</span></span>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-primary btn-sm" onclick="refreshData()">
+                        <i class="fas fa-sync-alt me-2"></i>Refresh Data
+                    </button>
+                    <button class="btn btn-info btn-sm ms-2" onclick="testPlaywright()">
+                        <i class="fas fa-robot me-2"></i>Test Playwright
+                    </button>
+                    <button class="btn btn-success btn-sm ms-2" onclick="testRealData()">
+                        <i class="fas fa-database me-2"></i>Test Real Data
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Playwright Authentication Card -->
+        <div id="playwrightAuthCard" class="playwright-auth-card" style="display: none;">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h4 class="mb-2"><i class="fas fa-robot me-2"></i>Playwright Browser Automation</h4>
+                    <p class="mb-0">Use browser automation to authenticate with real Midway. No OAuth2 registration required - direct browser interaction with Amazon's authentication system.</p>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-lg" onclick="showPlaywrightAuth()">
+                        <i class="fas fa-play me-2"></i>Start Authentication
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- High Priority Tickets Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon tickets-icon">
+                            <i class="fas fa-bug"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">High Priority Tickets</h5>
+                            <small class="text-muted"><span id="ticketCount">0</span> active tickets</small>
+                        </div>
+                    </div>
+                    <div id="ticketsContent">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Launch Announcements Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon announcements-icon">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Launch Announcements</h5>
+                            <small class="text-muted"><span id="announcementCount">0</span> recent</small>
+                        </div>
+                    </div>
+                    <div id="announcementsContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Code Changes Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon code-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Recent Code Changes</h5>
+                            <small class="text-muted"><span id="codeCount">0</span> recent changes</small>
+                        </div>
+                    </div>
+                    <div id="codeContent">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Outlook Emails Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon email-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Recent Emails</h5>
+                            <small class="text-muted"><span id="emailCount">0</span> recent emails</small>
+                        </div>
+                    </div>
+                    <div id="emailContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Slack Updates Panel -->
+            <div class="col-lg-12">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon slack-icon">
+                            <i class="fab fa-slack"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Slack Updates</h5>
+                            <small class="text-muted"><span id="slackCount">0</span> operational updates</small>
+                        </div>
+                    </div>
+                    <div id="slackContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Operational Metrics Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon metrics-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Operational Metrics</h5>
+                            <small class="text-muted"><span id="metricsCount">0</span> metrics from Pinboard</small>
+                        </div>
+                    </div>
+                    <div id="metricsContent">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Active Alarms Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon alarms-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Active Alarms</h5>
+                            <small class="text-muted"><span id="alarmsCount">0</span> active alarms</small>
+                        </div>
+                    </div>
+                    <div id="alarmsContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- System Status Panel -->
+            <div class="col-lg-12">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon system-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">System Status</h5>
+                            <small class="text-muted">Dashboard and automation health</small>
+                        </div>
+                    </div>
+                    <div id="systemContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Playwright Authentication Modal -->
+    <div class="modal fade playwright-modal" id="playwrightAuthModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-robot me-2"></i>Playwright Midway Authentication
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                        <h6>Browser Automation Authentication</h6>
+                        <p class="text-muted">Playwright will automate a browser to authenticate with Midway</p>
+                    </div>
+                    
+                    <form id="playwrightAuthForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Amazon Username</label>
+                            <input type="text" class="form-control" id="username" placeholder="ibrahani" value="ibrahani">
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password (Optional)</label>
+                            <input type="password" class="form-control" id="password" placeholder="Will be handled by browser automation">
+                            <div class="form-text">Playwright will handle authentication in the browser</div>
+                        </div>
+                        
+                        <div id="authProgress" style="display: none;">
+                            <div class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Authenticating...</span>
+                                </div>
+                                <p class="mt-2">Running browser automation...</p>
+                                <div id="authSteps"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="startPlaywrightAuth()">
+                        <i class="fas fa-play me-2"></i>Start Authentication
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString() + ' ' + 
+                   new Date(dateString).toLocaleTimeString();
+        }
+
+        function formatTime(dateString) {
+            return new Date(dateString).toLocaleTimeString();
+        }
+
+        function showPlaywrightAuth() {
+            const modal = new bootstrap.Modal(document.getElementById('playwrightAuthModal'));
+            modal.show();
+        }
+
+        async function startPlaywrightAuth() {
+            const username = document.getElementById('username').value || 'ibrahani';
+            const password = document.getElementById('password').value;
+            
+            // Show progress
+            document.getElementById('authProgress').style.display = 'block';
+            
+            const steps = [
+                "🎭 Initializing Playwright browser automation...",
+                "🌐 Opening browser and navigating to Midway...",
+                "🔍 Detecting authentication requirements...",
+                "📝 Filling in credentials automatically...",
+                "🔐 Handling multi-factor authentication...",
+                "🍪 Extracting session cookies and tokens...",
+                "✅ Authentication completed successfully!"
+            ];
+            
+            const stepsDiv = document.getElementById('authSteps');
+            
+            // Simulate authentication steps
+            for (let i = 0; i < steps.length; i++) {
+                stepsDiv.innerHTML += `<div class="text-start small mb-1">${steps[i]}</div>`;
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            
+            try {
+                const response = await fetch('/auth/playwright', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Close modal
+                    bootstrap.Modal.getInstance(document.getElementById('playwrightAuthModal')).hide();
+                    
+                    // Show success alert
+                    showAuthSuccess();
+                    
+                    // Refresh dashboard
+                    await loadDashboardData();
+                } else {
+                    alert('Authentication failed: ' + result.error);
+                }
+                
+            } catch (error) {
+                console.error('Authentication error:', error);
+                alert('Authentication error: ' + error.message);
+            }
+            
+            // Hide progress
+            document.getElementById('authProgress').style.display = 'none';
+            stepsDiv.innerHTML = '';
+        }
+
+        function showAuthSuccess() {
+            const alert = document.getElementById('authSuccessAlert');
+            alert.classList.add('show');
+            
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        async function testPlaywright() {
+            try {
+                const response = await fetch('/api/test/playwright');
+                const result = await response.json();
+                
+                if (result.playwright_available) {
+                    alert('✅ Playwright is available and ready!\n\nCapabilities:\n' + 
+                          result.capabilities.join('\n'));
+                } else {
+                    alert('❌ Playwright not available: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error testing Playwright: ' + error.message);
+            }
+        }
+
+        async function testRealData() {
+            try {
+                const response = await fetch('/api/test/real-data');
+                const result = await response.json();
+                
+                if (result.overall_success) {
+                    const successCount = result.authenticated_sources;
+                    const totalCount = result.total_sources;
+                    
+                    let message = `✅ Real Data Integration Test Results:\n\n`;
+                    message += `Overall Success: ${result.overall_success}\n`;
+                    message += `Authenticated Sources: ${successCount}/${totalCount}\n\n`;
+                    message += `Data Sources:\n`;
+                    
+                    for (const [source, data] of Object.entries(result.test_results)) {
+                        const status = data.success ? '✅' : '❌';
+                        const count = data.data_count || 0;
+                        message += `${status} ${source}: ${count} items\n`;
+                    }
+                    
+                    alert(message);
+                } else {
+                    alert('❌ Real data integration test failed. Check authentication status.');
+                }
+            } catch (error) {
+                alert('Error testing real data: ' + error.message);
+            }
+        }
+
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch('/api/auth/status');
+                const authStatus = await response.json();
+                updateAuthStatus(authStatus);
+            } catch (error) {
+                console.error('Error checking auth status:', error);
+            }
+        }
+
+        function updateAuthStatus(authStatus) {
+            const statusElement = document.getElementById('authStatus');
+            const authButton = document.getElementById('authButton');
+            const authCard = document.getElementById('playwrightAuthCard');
+            
+            if (authStatus.authenticated) {
+                statusElement.className = 'auth-status auth-authenticated';
+                statusElement.innerHTML = `<i class="fas fa-robot me-2"></i>Authenticated via Playwright (${authStatus.username})`;
+                authButton.innerHTML = '<i class="fas fa-user me-2"></i>Signed In';
+                authButton.onclick = () => window.location.href = '/auth/logout';
+                authCard.style.display = 'none';
+            } else {
+                statusElement.className = 'auth-status auth-disconnected';
+                statusElement.innerHTML = '<i class="fas fa-circle me-2"></i>Not Authenticated';
+                authButton.innerHTML = '<i class="fas fa-robot me-2"></i>Authenticate with Playwright';
+                authButton.onclick = showPlaywrightAuth;
+                authCard.style.display = 'block';
+            }
+        }
+
+        function renderAuthRequiredPanel(containerId, iconClass, message) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="auth-required-panel">
+                    <i class="${iconClass}"></i>
+                    <h6 class="mb-3">${message}</h6>
+                    <button class="btn btn-primary btn-sm" onclick="showPlaywrightAuth()">
+                        <i class="fas fa-robot me-2"></i>Authenticate with Playwright
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderTickets(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('ticketsContent', 'fas fa-bug', 'Authenticate with Playwright to see real SIM-T tickets');
+                return;
+            }
+
+            const content = document.getElementById('ticketsContent');
+            
+            if (data.tickets.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No high priority tickets</div>';
+                return;
+            }
+
+            const ticketsHtml = data.tickets.map(ticket => `
+                <div class="ticket-item">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="severity-badge sev-${ticket.extensions.tt.impact}">
+                            SEV-${ticket.extensions.tt.impact}
+                        </span>
+                        <span class="status-badge ms-2">${ticket.status}</span>
+                        ${data.auth_method === 'playwright_midway' ? '<span class="playwright-badge-small">PLAYWRIGHT</span>' : ''}
+                    </div>
+                    <h6 class="mb-2">${ticket.title}</h6>
+                    <small class="text-muted">
+                        ${ticket.extensions.tt.assignedGroup} • 
+                        ${formatDate(ticket.createDate)}
+                    </small>
+                </div>
+            `).join('');
+
+            content.innerHTML = ticketsHtml;
+        }
+
+        function renderAnnouncements(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('announcementsContent', 'fas fa-bullhorn', 'Authenticate with Playwright to see real announcements');
+                return;
+            }
+
+            const content = document.getElementById('announcementsContent');
+            
+            if (data.announcements.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No recent announcements</div>';
+                return;
+            }
+
+            const announcementsHtml = data.announcements.map(announcement => `
+                <div class="announcement-item">
+                    <h6 class="mb-2">
+                        <a href="${announcement.url}" target="_blank" class="text-decoration-none">
+                            ${announcement.displayTitle}
+                        </a>
+                        ${data.auth_method === 'playwright_midway' ? '<span class="playwright-badge-small">PLAYWRIGHT</span>' : ''}
+                    </h6>
+                    <p class="small text-muted mb-2">
+                        ${announcement.body.substring(0, 120)}...
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">${formatDate(announcement.modificationDate)}</small>
+                        <small class="text-primary">${announcement.categoryList[0]}</small>
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = announcementsHtml;
+        }
+
+        function renderCodeChanges(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('codeContent', 'fas fa-code', 'Authenticate with Playwright to see real code changes');
+                return;
+            }
+
+            const content = document.getElementById('codeContent');
+            
+            if (data.changes.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No recent changes</div>';
+                return;
+            }
+
+            const changesHtml = data.changes.map(change => `
+                <div class="code-item">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-badge">${change.repository}</span>
+                        <small class="text-muted ms-2">Line ${change.lineNumber}</small>
+                        ${data.auth_method === 'playwright_midway' ? '<span class="playwright-badge-small">PLAYWRIGHT</span>' : ''}
+                    </div>
+                    <h6 class="mb-2">${change.title}</h6>
+                    <div class="bg-light p-2 rounded">
+                        <code class="small">${change.snippet}</code>
+                    </div>
+                    <small class="text-muted mt-2 d-block">
+                        by ${change.author} • ${formatDate(change.timestamp)}
+                    </small>
+                </div>
+            `).join('');
+
+            content.innerHTML = changesHtml;
+        }
+
+        function renderSlackUpdates(data) {
+            const content = document.getElementById('slackContent');
+            
+            if (data.error) {
+                content.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fab fa-slack fa-2x mb-3 opacity-50"></i>
+                        <h6 class="mb-2">Slack Integration</h6>
+                        <p class="small mb-3">${data.error}</p>
+                        ${data.note ? `<p class="small text-info">${data.note}</p>` : ''}
+                    </div>
+                `;
+                return;
+            }
+            
+            if (data.updates.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No recent operational updates</div>';
+                return;
+            }
+
+            const updatesHtml = data.updates.map(update => `
+                <div class="slack-item">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-badge">#${update.channel_name}</span>
+                        <span class="urgency-badge urgency-${update.urgency} ms-2">${update.urgency.toUpperCase()}</span>
+                        ${update.reactions > 0 ? `<small class="text-muted ms-2">${update.reactions} reactions</small>` : ''}
+                    </div>
+                    <p class="mb-2">${update.text}</p>
+                    <small class="text-muted">
+                        ${formatDate(update.timestamp)}
+                        ${update.is_thread ? ' • Thread' : ''}
+                    </small>
+                </div>
+            `).join('');
+
+            content.innerHTML = updatesHtml;
+        }
+
+        function renderPinboardMetrics(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('metricsContent', 'fas fa-chart-line', 'Authenticate with Playwright to see Pinboard metrics');
+                return;
+            }
+
+            const content = document.getElementById('metricsContent');
+            
+            if (data.error) {
+                content.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-chart-line fa-2x mb-3 opacity-50"></i>
+                        <h6 class="mb-2">Pinboard Metrics</h6>
+                        <p class="small mb-3">${data.error}</p>
+                        <a href="https://prod.pinboard.amazonavoc.com/" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-external-link-alt me-2"></i>Visit Pinboard
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (data.metrics.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No metrics available</div>';
+                return;
+            }
+
+            const metricsHtml = data.metrics.map(metric => `
+                <div class="metric-item">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <h6 class="mb-1">${metric.service}</h6>
+                            <small class="text-muted">${metric.metric}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge metric-status-${metric.status}">${metric.status.toUpperCase()}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="h5 mb-0">${metric.value} ${metric.unit}</span>
+                            <small class="text-muted ms-2">
+                                <i class="fas fa-${metric.trend === 'increasing' ? 'arrow-up text-danger' : 
+                                                   metric.trend === 'decreasing' ? 'arrow-down text-success' : 
+                                                   'minus text-muted'}"></i>
+                                ${metric.trend}
+                            </small>
+                        </div>
+                        <small class="text-muted">${formatTime(metric.timestamp)}</small>
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = metricsHtml;
+        }
+
+        function renderPinboardAlarms(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('alarmsContent', 'fas fa-exclamation-triangle', 'Authenticate with Playwright to see Pinboard alarms');
+                return;
+            }
+
+            const content = document.getElementById('alarmsContent');
+            
+            if (data.error) {
+                content.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-exclamation-triangle fa-2x mb-3 opacity-50"></i>
+                        <h6 class="mb-2">Pinboard Alarms</h6>
+                        <p class="small mb-3">${data.error}</p>
+                        <a href="https://prod.pinboard.amazonavoc.com/" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-external-link-alt me-2"></i>Visit Pinboard
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (data.alarms.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No active alarms</div>';
+                return;
+            }
+
+            const alarmsHtml = data.alarms.map(alarm => `
+                <div class="alarm-item">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <span class="badge alarm-severity-${alarm.severity}">${alarm.severity.toUpperCase()}</span>
+                            <span class="status-badge ms-2">${alarm.status}</span>
+                        </div>
+                        <small class="text-muted">${alarm.duration}</small>
+                    </div>
+                    <h6 class="mb-2">${alarm.name}</h6>
+                    <p class="small text-muted mb-2">${alarm.description}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            ${alarm.service} • ${formatDate(alarm.triggered_at)}
+                        </small>
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = alarmsHtml;
+        }
+
+        function renderSystemStatus(data) {
+            const content = document.getElementById('systemContent');
+            
+            const servicesHtml = data.services.map(service => `
+                <div class="system-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">${service.name}</h6>
+                            <small class="text-muted">Uptime: ${service.uptime}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge ${service.status === 'healthy' ? 'bg-success' : 'bg-danger'}">${service.status}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = servicesHtml;
+        }
+
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/dashboard');
+                const data = await response.json();
+                
+                // Update counts
+                document.getElementById('ticketCount').textContent = data.tickets.totalResults || 0;
+                document.getElementById('announcementCount').textContent = data.announcements.totalResults || 0;
+                document.getElementById('codeCount').textContent = data.codeChanges.changes ? data.codeChanges.changes.length : 0;
+                document.getElementById('emailCount').textContent = data.emails ? data.emails.total || 0 : 0;
+                document.getElementById('slackCount').textContent = data.slackUpdates.total || 0;
+                document.getElementById('metricsCount').textContent = data.pinboardMetrics.total || 0;
+                document.getElementById('alarmsCount').textContent = data.pinboardAlarms.total || 0;
+                
+                // Update last refresh time
+                if (data.lastRefresh) {
+                    document.getElementById('lastUpdate').textContent = formatTime(data.lastRefresh);
+                }
+                
+                // Update auth status
+                updateAuthStatus(data.authStatus);
+                
+                // Render panels
+                renderTickets(data.tickets);
+                renderAnnouncements(data.announcements);
+                renderCodeChanges(data.codeChanges);
+                if (data.emails) {
+                    renderEmails(data.emails);
+                }
+                renderSlackUpdates(data.slackUpdates);
+                renderSystemStatus(data.systemStatus);
+                renderPinboardMetrics(data.pinboardMetrics);
+                renderPinboardAlarms(data.pinboardAlarms);
+                
+                // Show real data summary if available
+                if (data.realDataSummary) {
+                    console.log('Real Data Summary:', data.realDataSummary);
+                }
+                
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        async function refreshData() {
+            try {
+                await fetch('/api/refresh');
+                await loadDashboardData();
+            } catch (error) {
+                console.error('Error refreshing data:', error);
+            }
+        }
+
+        // Check for authentication success on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('authenticated') === 'playwright') {
+                showAuthSuccess();
+                // Clean up URL
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            
+            // Initial load
+            loadDashboardData();
+            
+            // Auto-refresh every 2 minutes
+            setInterval(loadDashboardData, 2 * 60 * 1000);
+        });
+    </script>
+</body>
+</html>

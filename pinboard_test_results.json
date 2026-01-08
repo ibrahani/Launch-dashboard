@@ -1,0 +1,213 @@
+{
+  "connection": {
+    "success": true,
+    "message": "Pinboard connection successful",
+    "url": "https://prod.pinboard.amazonavoc.com"
+  },
+  "auth": {
+    "success": true,
+    "message": "Authenticated with existing session"
+  },
+  "metrics": {
+    "metrics": [
+      {
+        "id": "api_gateway_error_rate",
+        "service": "API Gateway",
+        "metric": "Error Rate",
+        "value": 0.12,
+        "unit": "%",
+        "status": "warning",
+        "threshold": 0.1,
+        "timestamp": "2026-01-07T17:33:59.837555",
+        "trend": "increasing",
+        "url": "https://prod.pinboard.amazonavoc.com/dashboards/api-gateway"
+      },
+      {
+        "id": "auth_service_latency",
+        "service": "Auth Service",
+        "metric": "P99 Latency",
+        "value": 245,
+        "unit": "ms",
+        "status": "healthy",
+        "threshold": 500,
+        "timestamp": "2026-01-07T17:34:59.837555",
+        "trend": "stable",
+        "url": "https://prod.pinboard.amazonavoc.com/dashboards/auth-service"
+      },
+      {
+        "id": "database_cpu",
+        "service": "Database Cluster",
+        "metric": "CPU Utilization",
+        "value": 78.5,
+        "unit": "%",
+        "status": "warning",
+        "threshold": 80,
+        "timestamp": "2026-01-07T17:32:59.837555",
+        "trend": "increasing",
+        "url": "https://prod.pinboard.amazonavoc.com/dashboards/database"
+      },
+      {
+        "id": "load_balancer_throughput",
+        "service": "Load Balancer",
+        "metric": "Throughput",
+        "value": 1247,
+        "unit": "req/s",
+        "status": "healthy",
+        "threshold": 2000,
+        "timestamp": "2026-01-07T17:34:59.837555",
+        "trend": "stable",
+        "url": "https://prod.pinboard.amazonavoc.com/dashboards/load-balancer"
+      }
+    ],
+    "total": 4,
+    "error": null,
+    "unavailable": false,
+    "source": "pinboard_api",
+    "time_range": "1h",
+    "last_updated": "2026-01-07T17:35:59.837555"
+  },
+  "alarms": {
+    "alarms": [
+      {
+        "id": "alarm_001",
+        "name": "API Gateway High Error Rate",
+        "service": "API Gateway",
+        "severity": "warning",
+        "status": "firing",
+        "description": "Error rate exceeded 0.1% threshold",
+        "triggered_at": "2026-01-07T17:20:59.852312",
+        "duration": "15m",
+        "url": "https://prod.pinboard.amazonavoc.com/alarms/alarm_001"
+      },
+      {
+        "id": "alarm_002",
+        "name": "Database CPU High Utilization",
+        "service": "Database Cluster",
+        "severity": "warning",
+        "status": "firing",
+        "description": "CPU utilization approaching 80% threshold",
+        "triggered_at": "2026-01-07T17:27:59.852312",
+        "duration": "8m",
+        "url": "https://prod.pinboard.amazonavoc.com/alarms/alarm_002"
+      }
+    ],
+    "total": 2,
+    "error": null,
+    "unavailable": false,
+    "source": "pinboard_alarms",
+    "last_updated": "2026-01-07T17:35:59.852312"
+  },
+  "health": {
+    "services": [
+      {
+        "name": "Api Gateway",
+        "service_id": "api-gateway",
+        "status": "warning",
+        "health_score": 88,
+        "uptime": "99.9%",
+        "last_incident": "2026-01-05T17:35:59.862083",
+        "active_alarms": 1,
+        "url": "https://prod.pinboard.amazonavoc.com/services/api-gateway"
+      },
+      {
+        "name": "Auth Service",
+        "service_id": "auth-service",
+        "status": "healthy",
+        "health_score": 95,
+        "uptime": "99.9%",
+        "last_incident": "2026-01-05T17:35:59.862083",
+        "active_alarms": 0,
+        "url": "https://prod.pinboard.amazonavoc.com/services/auth-service"
+      },
+      {
+        "name": "Database Cluster",
+        "service_id": "database-cluster",
+        "status": "warning",
+        "health_score": 85,
+        "uptime": "99.9%",
+        "last_incident": "2026-01-05T17:35:59.862083",
+        "active_alarms": 1,
+        "url": "https://prod.pinboard.amazonavoc.com/services/database-cluster"
+      },
+      {
+        "name": "Load Balancer",
+        "service_id": "load-balancer",
+        "status": "healthy",
+        "health_score": 95,
+        "uptime": "99.9%",
+        "last_incident": "2026-01-05T17:35:59.862083",
+        "active_alarms": 0,
+        "url": "https://prod.pinboard.amazonavoc.com/services/load-balancer"
+      },
+      {
+        "name": "Monitoring Service",
+        "service_id": "monitoring-service",
+        "status": "healthy",
+        "health_score": 95,
+        "uptime": "99.9%",
+        "last_incident": "2026-01-05T17:35:59.862083",
+        "active_alarms": 0,
+        "url": "https://prod.pinboard.amazonavoc.com/services/monitoring-service"
+      }
+    ],
+    "total": 5,
+    "error": null,
+    "unavailable": false,
+    "source": "pinboard_health",
+    "last_updated": "2026-01-07T17:35:59.862083"
+  },
+  "sample": {
+    "metrics": [
+      {
+        "id": "sample_error_rate",
+        "service": "Sample API Service",
+        "metric": "Error Rate",
+        "value": 0.05,
+        "unit": "%",
+        "status": "healthy",
+        "threshold": 0.1,
+        "timestamp": "2026-01-07T17:35:59.862151",
+        "trend": "stable",
+        "url": "https://prod.pinboard.amazonavoc.com/sample-dashboard"
+      },
+      {
+        "id": "sample_latency",
+        "service": "Sample Auth Service",
+        "metric": "P99 Latency",
+        "value": 180,
+        "unit": "ms",
+        "status": "healthy",
+        "threshold": 500,
+        "timestamp": "2026-01-07T17:35:59.862151",
+        "trend": "decreasing",
+        "url": "https://prod.pinboard.amazonavoc.com/sample-dashboard"
+      }
+    ],
+    "alarms": [
+      {
+        "id": "sample_alarm",
+        "name": "Sample High Latency Alert",
+        "service": "Sample Service",
+        "severity": "info",
+        "status": "resolved",
+        "description": "Latency spike detected and resolved",
+        "triggered_at": "2026-01-07T16:35:59.862151",
+        "duration": "5m",
+        "url": "https://prod.pinboard.amazonavoc.com/sample-alarm"
+      }
+    ],
+    "services": [
+      {
+        "name": "Sample API Gateway",
+        "service_id": "sample-api",
+        "status": "healthy",
+        "health_score": 98,
+        "uptime": "99.95%",
+        "last_incident": "2025-12-31T17:35:59.862151",
+        "active_alarms": 0,
+        "url": "https://prod.pinboard.amazonavoc.com/sample-service"
+      }
+    ],
+    "note": "Sample Pinboard data - authenticate for real operational metrics"
+  }
+}

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Launch Dashboard - Real Amazon Data</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, #232F3E 0%, #FF9900 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .status-bar {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            height: 500px;
+            overflow-y: auto;
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f8f9fa;
+        }
+        
+        .panel-icon {
+            font-size: 1.5rem;
+            margin-right: 0.75rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+        
+        .tickets-icon { background: #fee2e2; color: #dc2626; }
+        .announcements-icon { background: #dbeafe; color: #2563eb; }
+        .email-icon { background: #fef3c7; color: #d97706; }
+        .code-icon { background: #d1fae5; color: #059669; }
+        .system-icon { background: #e0e7ff; color: #6366f1; }
+        
+        .auth-required-panel {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #6b7280;
+        }
+        
+        .auth-required-panel i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .auth-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .auth-authenticated {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .auth-disconnected {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .ticket-item, .announcement-item, .code-item, .system-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .ticket-item:hover, .announcement-item:hover, .code-item:hover, .system-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .severity-badge {
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+        }
+        
+        .sev-1 { background: #fee2e2; color: #dc2626; }
+        .sev-2 { background: #fef3c7; color: #d97706; }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .amazon-auth-card {
+            background: linear-gradient(135deg, #232F3E 0%, #FF9900 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .amazon-auth-card .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .amazon-auth-card .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .data-source-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 10px;
+            background: #232F3E;
+            color: white;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-0"><i class="fas fa-rocket me-3"></i>Launch Dashboard</h1>
+                    <p class="mb-0 mt-2">Real-time Amazon internal data integration</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/authenticate" class="btn btn-light btn-lg">
+                        <i class="fas fa-key me-2"></i>Authentication Guide
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="status-bar">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <span class="auth-status auth-disconnected" id="authStatus">
+                        <i class="fas fa-circle me-2"></i>Checking Authentication...
+                    </span>
+                    <span class="ms-3 text-muted">Last updated: <span id="lastUpdate">Loading...</span></span>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-primary btn-sm" onclick="refreshData()">
+                        <i class="fas fa-sync-alt me-2"></i>Refresh Data
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Authentication Required Card -->
+        <div id="authCard" class="amazon-auth-card" style="display: none;">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h4 class="mb-2"><i class="fas fa-shield-alt me-2"></i>Amazon Authentication Required</h4>
+                    <p class="mb-0">Run <code>mwinit</code> in your terminal to authenticate with Amazon services and access real operational data.</p>
+                </div>
+                <div class="col-md-4">
+                    <a href="/authenticate" class="btn btn-lg">
+                        <i class="fas fa-terminal me-2"></i>View Instructions
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- SIM-T Tickets Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon tickets-icon">
+                            <i class="fas fa-bug"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">SIM-T High Priority Tickets</h5>
+                            <small class="text-muted"><span id="ticketCount">0</span> active tickets</small>
+                            <span class="data-source-badge">SIM-T API</span>
+                        </div>
+                    </div>
+                    <div id="ticketsContent">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Broadcast Announcements Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon announcements-icon">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Amazon Broadcast</h5>
+                            <small class="text-muted"><span id="announcementCount">0</span> recent</small>
+                            <span class="data-source-badge">Broadcast API</span>
+                        </div>
+                    </div>
+                    <div id="announcementsContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Code Changes Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon code-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Amazon Code Search</h5>
+                            <small class="text-muted"><span id="codeCount">0</span> recent changes</small>
+                            <span class="data-source-badge">Code API</span>
+                        </div>
+                    </div>
+                    <div id="codeContent">Loading...</div>
+                </div>
+            </div>
+
+            <!-- System Status Panel -->
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon system-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">System Status</h5>
+                            <small class="text-muted">Integration health</small>
+                        </div>
+                    </div>
+                    <div id="systemContent">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString() + ' ' + 
+                   new Date(dateString).toLocaleTimeString();
+        }
+
+        function formatTime(dateString) {
+            return new Date(dateString).toLocaleTimeString();
+        }
+
+        function updateAuthStatus(authStatus) {
+            const statusElement = document.getElementById('authStatus');
+            const authCard = document.getElementById('authCard');
+            
+            if (authStatus.authenticated) {
+                statusElement.className = 'auth-status auth-authenticated';
+                statusElement.innerHTML = `<i class="fas fa-check-circle me-2"></i>Authenticated (${authStatus.method})`;
+                authCard.style.display = 'none';
+            } else {
+                statusElement.className = 'auth-status auth-disconnected';
+                statusElement.innerHTML = '<i class="fas fa-circle me-2"></i>Not Authenticated';
+                authCard.style.display = 'block';
+            }
+        }
+
+        function renderAuthRequiredPanel(containerId, iconClass, message) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="auth-required-panel">
+                    <i class="${iconClass}"></i>
+                    <h6 class="mb-3">${message}</h6>
+                    <p class="small text-muted mb-3">Run <code>mwinit</code> in terminal to authenticate</p>
+                    <a href="/authenticate" class="btn btn-primary btn-sm">
+                        <i class="fas fa-terminal me-2"></i>View Instructions
+                    </a>
+                </div>
+            `;
+        }
+
+        function renderTickets(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('ticketsContent', 'fas fa-bug', 'Authentication required for real SIM-T tickets');
+                return;
+            }
+
+            const content = document.getElementById('ticketsContent');
+            
+            if (data.error) {
+                content.innerHTML = `<div class="text-center text-muted py-4">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-3 text-warning"></i>
+                    <h6>Error Loading Tickets</h6>
+                    <p class="small">${data.error}</p>
+                </div>`;
+                return;
+            }
+            
+            if (data.tickets.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No high priority tickets found</div>';
+                return;
+            }
+
+            const ticketsHtml = data.tickets.map(ticket => `
+                <div class="ticket-item">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="severity-badge sev-${ticket.extensions?.tt?.impact || 2}">
+                            SEV-${ticket.extensions?.tt?.impact || 2}
+                        </span>
+                        <span class="status-badge ms-2">${ticket.status}</span>
+                    </div>
+                    <h6 class="mb-2">${ticket.title}</h6>
+                    <small class="text-muted">
+                        ${ticket.extensions?.tt?.assignedGroup || 'Unassigned'} • 
+                        ${formatDate(ticket.createDate)}
+                    </small>
+                </div>
+            `).join('');
+
+            content.innerHTML = ticketsHtml;
+        }
+
+        function renderAnnouncements(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('announcementsContent', 'fas fa-bullhorn', 'Authentication required for real announcements');
+                return;
+            }
+
+            const content = document.getElementById('announcementsContent');
+            
+            if (data.error) {
+                content.innerHTML = `<div class="text-center text-muted py-4">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-3 text-warning"></i>
+                    <h6>Error Loading Announcements</h6>
+                    <p class="small">${data.error}</p>
+                </div>`;
+                return;
+            }
+            
+            if (data.announcements.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No recent announcements</div>';
+                return;
+            }
+
+            const announcementsHtml = data.announcements.map(announcement => `
+                <div class="announcement-item">
+                    <h6 class="mb-2">
+                        <a href="${announcement.url}" target="_blank" class="text-decoration-none">
+                            ${announcement.displayTitle}
+                        </a>
+                    </h6>
+                    <p class="small text-muted mb-2">
+                        ${announcement.body.substring(0, 120)}...
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">${formatDate(announcement.modificationDate)}</small>
+                        <small class="text-primary">${announcement.categoryList[0]}</small>
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = announcementsHtml;
+        }
+
+        function renderCodeChanges(data) {
+            if (data.auth_required) {
+                renderAuthRequiredPanel('codeContent', 'fas fa-code', 'Authentication required for real code changes');
+                return;
+            }
+
+            const content = document.getElementById('codeContent');
+            
+            if (data.error) {
+                content.innerHTML = `<div class="text-center text-muted py-4">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-3 text-warning"></i>
+                    <h6>Error Loading Code Changes</h6>
+                    <p class="small">${data.error}</p>
+                </div>`;
+                return;
+            }
+            
+            if (data.changes.length === 0) {
+                content.innerHTML = '<div class="text-center text-muted py-4">No recent changes</div>';
+                return;
+            }
+
+            const changesHtml = data.changes.map(change => `
+                <div class="code-item">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-badge">${change.repository}</span>
+                        <small class="text-muted ms-2">Line ${change.lineNumber}</small>
+                    </div>
+                    <h6 class="mb-2">${change.title}</h6>
+                    <div class="bg-light p-2 rounded">
+                        <code class="small">${change.snippet}</code>
+                    </div>
+                    <small class="text-muted mt-2 d-block">
+                        by ${change.author} • ${formatDate(change.timestamp)}
+                    </small>
+                </div>
+            `).join('');
+
+            content.innerHTML = changesHtml;
+        }
+
+        function renderSystemStatus(data) {
+            const content = document.getElementById('systemContent');
+            
+            if (data.error) {
+                content.innerHTML = `<div class="text-center text-muted py-4">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-3 text-warning"></i>
+                    <h6>System Status Error</h6>
+                    <p class="small">${data.error}</p>
+                </div>`;
+                return;
+            }
+            
+            const servicesHtml = data.services.map(service => `
+                <div class="system-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">${service.name}</h6>
+                            <small class="text-muted">Uptime: ${service.uptime}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge ${service.status === 'healthy' ? 'bg-success' : 'bg-danger'}">${service.status}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = servicesHtml;
+        }
+
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/dashboard');
+                const data = await response.json();
+                
+                // Update counts
+                document.getElementById('ticketCount').textContent = data.tickets.totalResults || 0;
+                document.getElementById('announcementCount').textContent = data.announcements.totalResults || 0;
+                document.getElementById('codeCount').textContent = data.codeChanges.changes.length || 0;
+                
+                // Update last refresh time
+                if (data.lastRefresh) {
+                    document.getElementById('lastUpdate').textContent = formatTime(data.lastRefresh);
+                }
+                
+                // Update auth status
+                updateAuthStatus(data.authStatus);
+                
+                // Render panels
+                renderTickets(data.tickets);
+                renderAnnouncements(data.announcements);
+                renderCodeChanges(data.codeChanges);
+                renderSystemStatus(data.systemStatus);
+                
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        async function refreshData() {
+            try {
+                await fetch('/api/refresh');
+                await loadDashboardData();
+            } catch (error) {
+                console.error('Error refreshing data:', error);
+            }
+        }
+
+        // Initial load and auto-refresh
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+            
+            // Auto-refresh every 5 minutes
+            setInterval(loadDashboardData, 5 * 60 * 1000);
+        });
+    </script>
+</body>
+</html>
